@@ -1,0 +1,87 @@
+# PatchWork Configuration
+# Copy to config.yaml and fill in your values.
+# NEVER commit config.yaml to source control.
+
+jira:
+  base_url: "https://yourorg.atlassian.net"
+  project_key: "PROJ"
+  email: "your-service-account@yourorg.com"
+  api_token: "YOUR_JIRA_API_TOKEN"
+
+github:
+  token: "ghp_YOUR_GITHUB_PERSONAL_ACCESS_TOKEN"
+  workspace_dir: "/tmp/ai-agent-repos"
+
+# ── LLM provider ──────────────────────────────────────────────────────────────
+llm:
+  # Option 1: Claude (Anthropic)
+  provider: "claude"
+  api_key: "sk-ant-YOUR_ANTHROPIC_API_KEY"
+  model: "claude-opus-4-5"
+  max_tokens: 8192
+
+  # Option 2: Ollama (free, local)
+  # provider: "ollama"
+  # base_url: "http://localhost:11434/v1"
+  # model: "qwen2.5-coder:7b"
+  # max_tokens: 8192
+
+# ── CI / Test checks ──────────────────────────────────────────────────────────
+ci:
+  wait_for_checks: true
+  timeout_seconds: 600
+  max_retries: 3
+
+  # Jenkins feature flag:
+  #
+  # false (default) — GitHub Check Runs API (modern)
+  #   Works with: GitHub Actions, CircleCI, and Jenkins WITH the
+  #   "GitHub Checks" plugin installed + "Publish checks" in Jenkinsfile.
+  #   PatchWork reads named check runs from the PR checks panel.
+  #
+  # true — Legacy Commit Status API (older Jenkins)
+  #   Use this if your Jenkins uses the plain "GitHub" plugin and reports
+  #   build results as a coloured dot on the commit (not a named PR check).
+  #   PatchWork switches to get_combined_status() instead of get_check_runs().
+  #
+  use_legacy_commit_status: false
+
+# ── Trust layer ───────────────────────────────────────────────────────────────
+trust:
+
+  # Dry run mode — LLM is called and the plan is posted to Jira,
+  # but NO code is committed, pushed, or PRs opened.
+  # Run in this mode for a week to build confidence before going live.
+  dry_run: false   # ← set to true to enable
+
+  # Audit log — every agent action written to JSONL (one record per line).
+  # Never raises even if the write fails — audit failures don't crash the agent.
+  audit:
+    enabled: true
+    log_dir: "logs"
+    log_file: "audit.jsonl"   # full path: logs/audit.jsonl
+
+  # Scope limits — fallback if the target repo has no patchwork.yaml.
+  # patchwork.yaml in the repo root always takes priority over these.
+  scope:
+    # If empty, all paths are allowed.
+    allowed_paths: []
+    #  - "src/main/java/com/company/services/"
+    #  - "src/test/"
+
+    # Blocked paths are always rejected, even if inside allowed_paths.
+    blocked_paths: []
+    #  - "src/main/java/com/company/security/"
+    #  - "infrastructure/"
+    #  - "db/migrations/"
+
+    # Hard stop if LLM tries to change more than N files in one PR.
+    # 0 = no limit.
+    max_files_changed: 10
+
+    # Hard stop if the total diff exceeds N lines.
+    # 0 = no limit.
+    max_lines_changed: 500
+
+poll_interval_seconds: 180
+max_revision_rounds: 3

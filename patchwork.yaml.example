@@ -1,0 +1,34 @@
+# patchwork.yaml — Repo-level PatchWork scope control
+#
+# Commit this file to the ROOT of your target repository.
+# PatchWork reads it when processing tickets against this repo.
+# Settings here take priority over config.yaml trust.scope defaults.
+#
+# This file is your team's contract with PatchWork:
+# it defines exactly which parts of the codebase it is allowed to touch.
+
+# Only files under these paths will be changed.
+# PatchWork will silently drop any file the LLM suggests outside these paths.
+# If empty or not specified, all paths are allowed.
+allowed_paths:
+  - "src/main/java/com/company/services/"
+  - "src/main/java/com/company/utils/"
+  - "src/test/java/com/company/"
+
+# These paths are NEVER touched, even if inside allowed_paths.
+# Use for security-sensitive code, infrastructure, or migration files.
+blocked_paths:
+  - "src/main/java/com/company/security/"
+  - "src/main/java/com/company/auth/"
+  - "infrastructure/"
+  - "db/migrations/"
+  - ".github/workflows/"
+
+# Hard stop: if the LLM wants to change more than this many files,
+# PatchWork aborts and comments on the Jira ticket instead.
+# Keeps PRs small and reviewable.
+max_files_changed: 5
+
+# Hard stop: if the total diff exceeds this many lines, abort.
+# Prevents runaway refactors.
+max_lines_changed: 300

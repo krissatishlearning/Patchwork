@@ -1,0 +1,15 @@
+.DS_Store
+.venv/
+__pycache__/
+*.py[cod]
+*.pyo
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# Local secrets — use config.yaml.sample
+config/config.yaml
+
+# Runtime logs
+logs/
+*.log

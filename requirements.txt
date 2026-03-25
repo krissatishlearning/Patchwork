@@ -1,0 +1,8 @@
+# Core
+anthropic>=0.25.0      # Claude API (used when llm.provider = claude)
+openai>=1.30.0         # Ollama uses OpenAI-compatible API (used when llm.provider = ollama)
+PyGithub>=2.3.0
+gitpython>=3.1.40
+requests>=2.31.0
+PyYAML>=6.0.1
+python-pptx>=0.6.21    # Generate PowerPoint presentations

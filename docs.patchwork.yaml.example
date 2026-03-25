@@ -1,0 +1,42 @@
+# =============================================================================
+# patchwork.yaml — TARGET APPLICATION REPO CONFIGURATION
+# =============================================================================
+#
+# This file does NOT belong in PatchWork.
+# It belongs in the ROOT of each application repo that PatchWork will fix.
+#
+# Example:
+#   your-java-service/
+#       patchwork.yaml    ← commit this here
+#       src/
+#       tests/
+#       pom.xml
+#
+# Each application team controls their own patchwork.yaml.
+# PatchWork reads it after cloning the repo. If absent, all paths are allowed.
+# Settings here override the defaults in PatchWork's config.yaml.
+#
+# Copy this file into your application repo as: patchwork.yaml
+# =============================================================================
+
+# Only files under these paths will be changed by PatchWork.
+# Files outside these paths are silently dropped from the patch.
+# If empty or not present, all paths are permitted.
+allowed_paths:
+  - "src/main/java/com/company/services/"
+  - "src/main/java/com/company/utils/"
+  - "src/test/java/com/company/"
+
+# These paths are NEVER touched, even if inside allowed_paths.
+blocked_paths:
+  - "src/main/java/com/company/security/"
+  - "src/main/java/com/company/auth/"
+  - "infrastructure/"
+  - "db/migrations/"
+  - ".github/workflows/"
+
+# Hard stop: abort if LLM tries to change more than this many files in one PR.
+max_files_changed: 5
+
+# Hard stop: abort if the total diff exceeds this many lines.
+max_lines_changed: 300
